@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}入力 | Insta投稿文ジェネレーター{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Instagram<br>投稿文をまとめて作成</h1>
+  <p class="hero-lead">お店の情報を入れて <strong>投稿文・ハッシュタグ・リール案</strong> をワンタップで。</p>
+</section>
+
+{% if error %}
+<div class="alert">{{ error }}</div>
+{% endif %}
+
+<form method="POST" action="{{ url_for('generate_route') }}" class="form" id="mainForm" novalidate>
+
+  <!-- セクション1: お店のこと -->
+  <section class="card">
+    <div class="card-head">
+      <span class="step">1</span>
+      <h2>お店のこと</h2>
+    </div>
+
+    <div class="field">
+      <label for="industry">業種 <span class="req">必須</span></label>
+      <p class="hint">どんなお店・サービスですか？</p>
+      <select id="industry" name="industry" required>
+        <option value="">選択してください</option>
+        {% for i in industries %}
+          <option value="{{ i }}" {% if saved.industry == i %}selected{% endif %}>{{ i }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="shop_name">店舗名 <span class="optional">任意</span></label>
+      <p class="hint">空欄でもOKです</p>
+      <input type="text" id="shop_name" name="shop_name" placeholder="例：hair salon BLOOM" value="{{ saved.shop_name or '' }}">
+    </div>
+
+    <div class="field">
+      <label for="area">地域 <span class="optional">任意</span></label>
+      <p class="hint">例：渋谷、名古屋、地元など</p>
+      <input type="text" id="area" name="area" placeholder="例：吉祥寺" value="{{ saved.area or '' }}">
+    </div>
+  </section>
+
+  <!-- セクション2: 届けたい相手 -->
+  <section class="card">
+    <div class="card-head">
+      <span class="step">2</span>
+      <h2>届けたい相手</h2>
+    </div>
+
+    <div class="field">
+      <label for="target">ターゲット層 <span class="req">必須</span></label>
+      <p class="hint">どんな人に来てほしい？</p>
+      <input type="text" id="target" name="target" placeholder="例：20代〜30代女性、子育てママ" value="{{ saved.target or '' }}" required>
+    </div>
+  </section>
+
+  <!-- セクション3: 今回の投稿 -->
+  <section class="card">
+    <div class="card-head">
+      <span class="step">3</span>
+      <h2>今回の投稿</h2>
+    </div>
+
+    <div class="field">
+      <label for="purpose">投稿の目的 <span class="req">必須</span></label>
+      <div class="chip-group">
+        {% for p in purposes %}
+          <label class="chip">
+            <input type="radio" name="purpose" value="{{ p }}" {% if saved.purpose == p or (not saved.purpose and loop.first) %}checked{% endif %}>
+            <span>{{ p }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="theme">投稿テーマ <span class="req">必須</span></label>
+      <p class="hint">今回の投稿で伝えたいこと</p>
+      <textarea id="theme" name="theme" rows="3" placeholder="例：新メニュー「抹茶ラテ」の紹介" required>{{ saved.theme or '' }}</textarea>
+    </div>
+  </section>
+
+  <!-- セクション4: 文章の雰囲気 -->
+  <section class="card">
+    <div class="card-head">
+      <span class="step">4</span>
+      <h2>文章の雰囲気</h2>
+    </div>
+
+    <div class="field">
+      <label>店舗の雰囲気</label>
+      <div class="chip-group">
+        {% for t in tones %}
+          <label class="chip">
+            <input type="radio" name="tone" value="{{ t }}" {% if saved.tone == t or (not saved.tone and t == '親しみ') %}checked{% endif %}>
+            <span>{{ t }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field">
+      <label>絵文字の多さ</label>
+      <div class="chip-group">
+        {% for e in emoji_levels %}
+          <label class="chip">
+            <input type="radio" name="emoji_level" value="{{ e }}" {% if saved.emoji_level == e or (not saved.emoji_level and e == 'ふつう') %}checked{% endif %}>
+            <span>{{ e }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field">
+      <label>CTA（誘導）の強さ</label>
+      <div class="chip-group">
+        {% for c in cta_levels %}
+          <label class="chip">
+            <input type="radio" name="cta_level" value="{{ c }}" {% if saved.cta_level == c or (not saved.cta_level and c == 'ふつう') %}checked{% endif %}>
+            <span>{{ c }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- セクション5: 細かい設定（折りたたみ） -->
+  <details class="card details-card">
+    <summary>
+      <span class="step">+</span>
+      <span>細かい設定（任意）</span>
+    </summary>
+    <div class="details-body">
+      <div class="field">
+        <label for="keywords">使いたいキーワード</label>
+        <p class="hint">必ず入れたい言葉（カンマ区切り）</p>
+        <input type="text" id="keywords" name="keywords" placeholder="例：秋限定, 新作" value="{{ saved.keywords or '' }}">
+      </div>
+      <div class="field">
+        <label for="ng_words">NGワード</label>
+        <p class="hint">使わないでほしい言葉（カンマ区切り）</p>
+        <input type="text" id="ng_words" name="ng_words" placeholder="例：絶対, 完全" value="{{ saved.ng_words or '' }}">
+      </div>
+    </div>
+  </details>
+
+  <div class="sticky-actions">
+    <button type="submit" class="btn-primary" id="submitBtn">
+      ✨ 投稿文を作る
+    </button>
+    <p class="mini-note">生成結果は「たたき台」です。投稿前に内容をご確認ください。</p>
+  </div>
+</form>
+{% endblock %}

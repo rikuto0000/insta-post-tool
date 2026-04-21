@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}完成 | Insta投稿文ジェネレーター{% endblock %}
+
+{% block content %}
+<section class="result-hero">
+  <div class="back-link"><a href="{{ url_for('index') }}">← もう一度作る</a></div>
+  <h1>投稿案ができました</h1>
+  <p class="result-sub">
+    {% if params.shop_name %}{{ params.shop_name }} / {% endif %}
+    {{ params.industry }} / テーマ：{{ params.theme }}
+  </p>
+  {% if result.mode == 'dummy' %}
+  <p class="mode-note">※ 現在デモモード（APIキー未設定）。業種・テーマに応じたサンプル出力です。</p>
+  {% endif %}
+</section>
+
+<!-- 納品用まとめ（最重要） -->
+<section class="card delivery-card">
+  <div class="card-head">
+    <h2>📦 納品用まとめ（コピペ用）</h2>
+  </div>
+  <p class="hint">このエリアをコピーして、そのままお客様に納品できます。</p>
+  <pre class="delivery-text" id="deliveryText">{{ result.delivery }}</pre>
+  <button type="button" class="btn-primary copy-btn" data-copy-target="#deliveryText">
+    📋 まとめてコピー
+  </button>
+</section>
+
+<!-- 投稿文 -->
+<section class="card">
+  <div class="card-head">
+    <h2>📝 投稿文（3案）</h2>
+  </div>
+  {% for post in result.data.posts %}
+  <div class="output-block">
+    <div class="output-label">
+      案{{ loop.index }}
+      <span class="char-count">{{ post | length }}字</span>
+    </div>
+    <pre class="output-text" id="post-{{ loop.index }}">{{ post }}</pre>
+    <button type="button" class="btn-copy" data-copy-target="#post-{{ loop.index }}">📋 コピー</button>
+  </div>
+  {% endfor %}
+</section>
+
+<!-- ハッシュタグ -->
+<section class="card">
+  <div class="card-head">
+    <h2>🏷 ハッシュタグ</h2>
+  </div>
+  <div class="tag-wrap">
+    {% for tag in result.data.hashtags %}
+      <span class="tag">{{ tag }}</span>
+    {% endfor %}
+  </div>
+  <pre class="output-text hidden" id="tags">{{ result.data.hashtags | join(' ') }}</pre>
+  <button type="button" class="btn-copy" data-copy-target="#tags">📋 ハッシュタグをコピー</button>
+</section>
+
+<!-- 投稿タイトル案 -->
+<section class="card">
+  <div class="card-head">
+    <h2>🎯 投稿タイトル案</h2>
+  </div>
+  {% for title in result.data.titles %}
+  <div class="output-block">
+    <pre class="output-text" id="title-{{ loop.index }}">{{ title }}</pre>
+    <button type="button" class="btn-copy" data-copy-target="#title-{{ loop.index }}">📋 コピー</button>
+  </div>
+  {% endfor %}
+</section>
+
+<!-- CTA案 -->
+<section class="card">
+  <div class="card-head">
+    <h2>👉 CTA案（投稿末尾の誘導文）</h2>
+  </div>
+  {% for cta in result.data.cta %}
+  <div class="output-block">
+    <pre class="output-text" id="cta-{{ loop.index }}">{{ cta }}</pre>
+    <button type="button" class="btn-copy" data-copy-target="#cta-{{ loop.index }}">📋 コピー</button>
+  </div>
+  {% endfor %}
+</section>
+
+<!-- リール案 -->
+<section class="card">
+  <div class="card-head">
+    <h2>🎬 リール案（3個）</h2>
+  </div>
+  {% for reel in result.data.reels %}
+  <div class="output-block">
+    <div class="output-label">リール案{{ loop.index }}</div>
+    {% if reel is mapping %}
+      <pre class="output-text" id="reel-{{ loop.index }}">【{{ reel.title }}】
+構成：{{ reel.structure }}</pre>
+    {% else %}
+      <pre class="output-text" id="reel-{{ loop.index }}">{{ reel }}</pre>
+    {% endif %}
+    <button type="button" class="btn-copy" data-copy-target="#reel-{{ loop.index }}">📋 コピー</button>
+  </div>
+  {% endfor %}
+</section>
+
+<!-- ストーリー案 -->
+<section class="card">
+  <div class="card-head">
+    <h2>📱 ストーリー案（3個）</h2>
+  </div>
+  {% for story in result.data.stories %}
+  <div class="output-block">
+    <pre class="output-text" id="story-{{ loop.index }}">{{ story }}</pre>
+    <button type="button" class="btn-copy" data-copy-target="#story-{{ loop.index }}">📋 コピー</button>
+  </div>
+  {% endfor %}
+</section>
+
+<!-- 今後の投稿ネタ案 -->
+<section class="card">
+  <div class="card-head">
+    <h2>💡 今後の投稿ネタ（5個）</h2>
+  </div>
+  <ul class="idea-list">
+    {% for idea in result.data.ideas %}
+      <li>{{ idea }}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<div class="sticky-actions result-actions">
+  <a href="{{ url_for('index') }}" class="btn-primary">✨ もう一度作る</a>
+  <p class="mini-note">生成結果は「たたき台」です。投稿前に内容をご確認ください。</p>
+</div>
+{% endblock %}
